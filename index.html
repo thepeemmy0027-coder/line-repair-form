@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กำลังเปิดแบบฟอร์มแจ้งซ่อม...</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 50px 20px; color: #333; }
+    .loader { border: 4px solid #f3f3f3; border-top: 4px solid #06C755; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="loader"></div>
+  <p id="status">กำลังเชื่อมต่อข้อมูล LINE และเปิดแบบฟอร์มแจ้งซ่อม...</p>
+
+  <script>
+    // ====== ตั้งค่าตรงนี้ ======
+    const LIFF_ID = "ใส่_LIFF_ID_จากขั้นตอนที่_3";
+    const FORM_BASE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf02OtfH8LPJcEWwN43bPk-Yh9MM3jZgLNiO3i0iVBzA5ze9w/viewform?usp=pp_url&entry.1205770208=TEST_UID&entry.974917052=TEST_NAME
+/viewform";
+    const ENTRY_USER_ID = "entry.111111111";      //
+    const ENTRY_DISPLAY_NAME = "entry.222222222"; // 
+    // =========================
+
+    async function main() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+
+        if (!liff.isLoggedIn()) {
+          liff.login();
+          return;
+        }
+
+        const profile = await liff.getProfile();
+        const userId = encodeURIComponent(profile.userId);
+        const displayName = encodeURIComponent(profile.displayName);
+
+        const targetUrl = `${FORM_BASE_URL}?usp=pp_url&${ENTRY_USER_ID}=${userId}&${ENTRY_DISPLAY_NAME}=${displayName}`;
+
+        // ส่งผู้ใช้ไปยัง Google Form แบบ Pre-filled
+        window.location.replace(targetUrl);
+      } catch (err) {
+        document.getElementById("status").innerText = "เกิดข้อผิดพลาด: " + err.message;
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>
